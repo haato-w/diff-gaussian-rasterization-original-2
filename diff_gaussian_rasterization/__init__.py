@@ -124,7 +124,30 @@ class _RasterizeGaussians(torch.autograd.Function):
                 raster_settings.debug)
 
         # Compute gradients for relevant tensors by invoking backward method
-        grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations = _C.rasterize_gaussians_backward(*args)        
+        grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations, grad_image = _C.rasterize_gaussians_backward(*args)        
+
+        import numpy as np
+        import matplotlib
+        import matplotlib.pyplot as plt
+
+        print("d_image.shape: ", grad_image.shape)
+        save_image = grad_image.clone().detach()
+        # save_image = save_image.permute(1, 2, 0)
+        # save_image = save_image.squeeze(-1)
+        # save_image = save_image * 1000000
+        print("save_image.shape: ", save_image.shape)
+
+        # save_image = save_image.clamp(max=1.0, min=0.0)
+        print("save_image: \n", save_image[200:300, 200:300])
+        img = save_image.cpu().numpy()
+
+        max_ = 50
+        img = (img + max_) / (2 * max_)
+        img = np.clip(img, a_min = 0, a_max = 1)
+
+        img = matplotlib.colormaps['seismic'](img)[..., :3]
+
+        plt.imsave("d_image.png", img)
 
         grads = (
             grad_means3D,
