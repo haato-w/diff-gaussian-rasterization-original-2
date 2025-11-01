@@ -218,6 +218,7 @@ int CudaRasterizer::Rasterizer::forward(
 	float* out_color,
 	float* depth,
 	bool antialiasing,
+	float* out_accum_contrib,
 	int* radii,
 	bool debug)
 {
@@ -335,7 +336,9 @@ int CudaRasterizer::Rasterizer::forward(
 		background,
 		out_color,
 		geomState.depths,
-		depth), debug)
+		depth,
+		out_accum_contrib
+	), debug)
 
 	return num_rendered;
 }

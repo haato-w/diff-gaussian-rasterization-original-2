@@ -51,6 +51,7 @@ namespace CudaRasterizer
 			float* out_color,
 			float* depth,
 			bool antialiasing,
+			float* out_accum_contrib,
 			int* radii = nullptr,
 			bool debug = false);
 

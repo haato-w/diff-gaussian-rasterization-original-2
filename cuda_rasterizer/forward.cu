@@ -285,8 +285,9 @@ renderCUDA(
 	const float* __restrict__ bg_color,
 	float* __restrict__ out_color,
 	const float* __restrict__ depths,
-	float* __restrict__ invdepth)
-{
+	float* __restrict__ invdepth,
+	float* __restrict__ out_accum_contrib
+) {
 	// Identify current tile and associated min/max pixel range.
 	auto block = cg::this_thread_block();
 	uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
@@ -393,6 +394,8 @@ renderCUDA(
 
 		if (invdepth)
 		invdepth[pix_id] = expected_invdepth;// 1. / (expected_depth + T * 1e3);
+
+		out_accum_contrib[pix_id] = T;
 	}
 }
 
@@ -409,8 +412,9 @@ void FORWARD::render(
 	const float* bg_color,
 	float* out_color,
 	float* depths,
-	float* depth)
-{
+	float* depth,
+	float* out_accum_contrib
+) {
 	renderCUDA<NUM_CHANNELS> << <grid, block >> > (
 		ranges,
 		point_list,
@@ -423,7 +427,9 @@ void FORWARD::render(
 		bg_color,
 		out_color,
 		depths, 
-		depth);
+		depth,
+		out_accum_contrib
+	);
 }
 
 void FORWARD::preprocess(int P, int D, int M,
